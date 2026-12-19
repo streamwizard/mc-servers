@@ -1,0 +1,32 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Scripts parse
+        run: |
+          bash -n new-server.sh
+          python3 -m py_compile mc templates/paper/scripts/make-icon.py
+          ./mc --help >/dev/null
+
+      - name: Compose files are valid
+        run: |
+          docker compose -f router/compose.yaml config -q
+          HOST=check.example docker compose -f templates/paper/compose.yaml config -q
+
+      - name: No secrets or worlds committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$|(^|/)data/|\.jar$'; then
+            echo "These files must not be in the repo (see .gitignore)"; exit 1
+          fi

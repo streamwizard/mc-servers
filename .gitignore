@@ -2,6 +2,7 @@
 /*/
 !/templates/
 !/router/
+!/.github/
 .env
 data/
 plugins/*.jar

@@ -66,3 +66,13 @@ meanwhile. Only busy servers use RAM.
 - Servers stay in online mode: mc-router only passes the connection on, Mojang login still
   happens on each server.
 - A server can't be reached without the router: Paper expects the PROXY header.
+
+## Changes
+
+Work on a branch and open a pull request; the **Check** workflow must pass. Then on the box:
+
+```bash
+cd /opt/mc-servers && git pull
+```
+
+Secrets only ever go in `.env` files on the box, never in this repo. MIT license.
