@@ -22,6 +22,12 @@ or `s <words>` to search). Only versions that work with the chosen Minecraft ver
 offered, and required plugins (like ViaVersion for ViaBackwards) are added for you.
 Without questions: `./mc new --help`.
 
+Use `mc` from any folder (once per user, then log in again):
+
+```bash
+mkdir -p ~/.local/bin && ln -sf /opt/mc-servers/mc ~/.local/bin/mc
+```
+
 `mc` uses `new-server.sh` underneath, which also works on its own:
 
 ```bash
