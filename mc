@@ -319,7 +319,7 @@ def cmd_new(a):
     run(["docker", "compose", "up", "--no-start" if asleep else "-d"], cwd=d)
     print(f"\n{GREEN}Done.{END} Join {B}{name}.{DOMAIN}{END}" +
           (" (wakes up on the first join)" if asleep else " (starting, give it a minute)"))
-    print(f"{DIM}Settings: {d}/.env   Plugins: {d}/plugins   Console: cd {name} && docker compose exec mc rcon-cli{END}")
+    print(f"{DIM}Settings: {d}/.env   Plugins: {d}/plugins   Console: cd {d} && docker compose exec mc rcon-cli{END}")
 
 
 def main():
