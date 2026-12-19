@@ -10,7 +10,7 @@
 """
 import argparse, hashlib, json, os, re, subprocess, sys, urllib.parse, urllib.request
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.realpath(__file__))  # works through a link in ~/.local/bin
 DOMAIN = os.environ.get("MC_DOMAIN", "mc-node-1.streamwizard.org")
 CHALLENGES_REPO = "streamwizard/minecraft-challenges"
 UA = {"User-Agent": "streamwizard/mc-servers-cli"}
