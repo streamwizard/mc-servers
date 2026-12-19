@@ -1,0 +1,53 @@
+# mc-router: the only thing open to the internet. Reads the address a player typed
+# (coen.mc-node-1.streamwizard.org) and passes the connection to that server's container.
+# Servers register themselves with a mc-router.host label (see templates/paper/compose.yaml).
+# Sleeping servers start when someone joins and stop after AUTO_SCALE_DOWN_AFTER empty.
+# Docs: https://github.com/itzg/mc-router
+name: mc-router
+
+services:
+  router:
+    image: itzg/mc-router:1.58.1
+    restart: unless-stopped
+    depends_on: [socket-proxy]
+    ports:
+      - "25565:25565"
+    environment:
+      IN_DOCKER: "true"
+      DOCKER_SOCKET: tcp://socket-proxy:2375   # never the real socket: the router faces the internet
+      DOCKER_NETWORK: mc-servers
+      USE_PROXY_PROTOCOL: "true"               # send the real player IP to Paper
+      CONNECTION_RATE_LIMIT: "10"              # new connections per second (default 1)
+
+      # Start on join, stop when empty
+      AUTO_SCALE_UP: "true"
+      AUTO_SCALE_DOWN: "true"
+      AUTO_SCALE_DOWN_AFTER: ${AUTO_SCALE_DOWN_AFTER:-10m}   # .env next to this file can change it
+      AUTO_SCALE_ASLEEP_MOTD: "§5StreamWizard §8· §7server is asleep\n§fJoin to wake it up"
+      AUTO_SCALE_LOADING_MOTD: "§5StreamWizard §8· §7waking up\n§fAlmost there, join in a few seconds"
+      AUTO_SCALE_WAKE_HOLD: 90s                # hold the login while the server starts
+      AUTO_SCALE_WAKE_KICK_MESSAGE: "The server is starting. Join again in a minute."
+    networks: [mc-servers, docker-api]
+
+  # Gives the router only what it needs from Docker: list, start and stop containers.
+  # No create, exec or delete, so a hacked router can't take over the box.
+  socket-proxy:
+    image: lscr.io/linuxserver/socket-proxy:3.4.9
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      EVENTS: "1"
+      ALLOW_START: "1"
+      ALLOW_STOP: "1"
+      POST: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs: [/run]
+    networks: [docker-api]
+
+networks:
+  mc-servers:
+    name: mc-servers                  # every server joins this network
+  docker-api:
+    internal: true                    # router <-> socket proxy only, no internet

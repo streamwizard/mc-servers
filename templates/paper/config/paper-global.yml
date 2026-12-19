@@ -1,0 +1,4 @@
+# Copied into data/config on the first start. Paper fills in the rest.
+# mc-router sends the real player IP with the PROXY protocol, so Paper must expect it.
+proxies:
+  proxy-protocol: true

@@ -1,0 +1,9 @@
+# Servers made with new-server.sh (everything except the template and router)
+/*/
+!/templates/
+!/router/
+.env
+data/
+plugins/*.jar
+templates/*/branding/server-icon-preview.png
+__pycache__/

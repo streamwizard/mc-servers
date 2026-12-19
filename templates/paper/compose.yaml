@@ -1,0 +1,56 @@
+# StreamWizard Paper server, reached through mc-router (../../router). Make one with
+# ../../new-server.sh <name>: it copies this folder (fresh world) and sets HOST in .env.
+# Console: docker compose exec mc rcon-cli   Optional settings: .env (see .env.example)
+# Image docs: https://docker-minecraft-server.readthedocs.io
+
+services:
+  mc:
+    image: itzg/minecraft-server:2026.12.0-java25
+    # No ports: players come in through mc-router on the mc-servers network
+    networks: [mc-servers]
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+    stop_grace_period: 60s              # time to save the world when the router stops it
+    labels:
+      mc-router.host: ${HOST:?run ../../new-server.sh, or set HOST in .env}
+      mc-router.auto-scale-up: "true"   # start when someone joins
+      mc-router.auto-scale-down: "true" # stop when empty (set false to keep it always on)
+    environment:
+      EULA: "TRUE"                     # you accept the Minecraft EULA by running this
+      TYPE: PAPER
+      VERSION: ${MC_VERSION:-26.4.1}
+      MEMORY: ${MEMORY:-2G}
+      USE_AIKAR_FLAGS: "TRUE"           # tuned JVM flags for Paper
+      TZ: ${TZ:-Europe/Amsterdam}
+
+      # Branding
+      MOTD: ${MOTD:-§x§9§e§7§a§f§f§lStreamWizard §8· §7Minecraft challenges\n§7Built by streamers for streamers}
+      ICON: /branding/server-icon.png
+      OVERRIDE_ICON: "TRUE"
+      SERVER_NAME: StreamWizard
+
+      # Gameplay
+      OPS: ${OPS:-}
+      MAX_PLAYERS: ${MAX_PLAYERS:-20}
+      DIFFICULTY: ${DIFFICULTY:-normal}
+      MODE: survival
+      VIEW_DISTANCE: ${VIEW_DISTANCE:-10}
+      SIMULATION_DISTANCE: ${SIMULATION_DISTANCE:-8}
+      SPAWN_PROTECTION: "0"
+      ENABLE_WHITELIST: ${WHITELIST:-FALSE}
+      ONLINE_MODE: "TRUE"
+      USES_PROXY_PROTOCOL: "TRUE"       # health check speaks PROXY protocol, like mc-router
+
+      # Remote console, only inside Docker (port not published). Random password, rcon-cli knows it.
+      ENABLE_RCON: "TRUE"
+      REMOVE_OLD_MODS: "TRUE"           # drop plugin jars you removed from ./plugins
+    volumes:
+      - ./branding:/branding:ro
+      - ./plugins:/plugins:ro           # drop plugin jars here
+      - ./config:/config:ro             # seeds data/config (PROXY protocol on)
+      - ./data:/data                    # world, config, logs
+
+networks:
+  mc-servers:
+    external: true                      # made by the router

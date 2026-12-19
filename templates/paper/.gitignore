@@ -1,0 +1,4 @@
+.env
+data/
+plugins/*.jar
+branding/server-icon-preview.png
