@@ -12,6 +12,11 @@ services:
     stdin_open: true
     restart: unless-stopped
     stop_grace_period: 60s              # time to save the world when the router stops it
+    # Hard limits for this container (RAM and CPUS in .env). Java gets 75% of RAM,
+    # the rest is Java's own overhead. Over the limit, Docker kills and restarts it.
+    mem_limit: ${RAM:-3G}
+    memswap_limit: ${RAM:-3G}           # no swap on top
+    cpus: ${CPUS:-2}
     labels:
       mc-router.host: ${HOST:?run ../../new-server.sh, or set HOST in .env}
       mc-router.auto-scale-up: "true"   # start when someone joins
@@ -20,7 +25,8 @@ services:
       EULA: "TRUE"                     # you accept the Minecraft EULA by running this
       TYPE: PAPER
       VERSION: ${MC_VERSION:-26.4.1}
-      MEMORY: ${MEMORY:-2G}
+      MEMORY: ""                        # heap follows the container limit (mem_limit)
+      JVM_XX_OPTS: -XX:InitialRAMPercentage=75 -XX:MaxRAMPercentage=75
       USE_AIKAR_FLAGS: "TRUE"           # tuned JVM flags for Paper
       TZ: ${TZ:-Europe/Amsterdam}
 

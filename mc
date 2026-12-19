@@ -6,7 +6,7 @@
 
 `./mc new --help` shows flags to skip the questions, for example:
     ./mc new coen --version 26.4.1 --plugin challenge:random-letter-blocks \
-        --plugin modrinth:viaversion --ops Jochemwhite_ --memory 4G --asleep --yes
+        --plugin modrinth:viaversion --ops Jochemwhite_ --ram 5G --cpus 2 --asleep --yes
 """
 import argparse, hashlib, json, os, re, subprocess, sys, urllib.parse, urllib.request
 
@@ -181,13 +181,14 @@ def cmd_list(_):
         state = (GREEN if word == "on" else DIM) + f"{word:<12}" + END
         plugins = [p for p in os.listdir(os.path.join(d, "plugins"))] if os.path.isdir(os.path.join(d, "plugins")) else []
         plugins = [re.sub(r"[-_]?\d[\w.+-]*\.jar$|\.jar$", "", p) for p in plugins if p.endswith(".jar")]
-        rows.append((name, env.get("HOST", "-"), state, env.get("MC_VERSION", "26.4.1"), ", ".join(plugins) or "-"))
+        limits = f"{env.get('RAM', '?')} {env.get('CPUS', '?')}cpu"
+        rows.append((name, env.get("HOST", "-"), state, env.get("MC_VERSION", "26.4.1"), limits, ", ".join(plugins) or "-"))
     if not rows:
         print("No servers yet. Make one with ./mc new")
         return
     w = max(len(r[1]) for r in rows)
-    for name, host, state, version, plugins in rows:
-        print(f"{B}{name:<16}{END} {host:<{w}}  {state} {version:<8} {DIM}{plugins}{END}")
+    for name, host, state, version, limits, plugins in rows:
+        print(f"{B}{name:<16}{END} {host:<{w}}  {state} {version:<8} {limits:<9} {DIM}{plugins}{END}")
 
 def cmd_new(a):
     print(f"\n{PURPLE}{B}StreamWizard{END} {DIM}·{END} new Minecraft server\n")
@@ -293,12 +294,13 @@ def cmd_new(a):
 
     # Settings
     ops = a.ops if a.ops is not None else ("" if a.yes else ask("\nOps (Minecraft names, comma separated)", ""))
-    memory = a.memory or ("2G" if a.yes else ask("RAM", "2G"))
+    ram = a.ram or ("3G" if a.yes else ask("RAM limit (Java gets 75%)", "3G"))
+    cpus = a.cpus or ("2" if a.yes else ask("CPU cores (box has 4)", "2"))
     asleep = a.asleep if a.yes or a.asleep else not yes("Start it now?", True)
 
     # Summary
     print(f"\n{B}{name}{END} at {PURPLE}{name}.{DOMAIN}{END}")
-    print(f"  Paper {version}, {memory} RAM, ops: {ops or '-'}, {'asleep until someone joins' if asleep else 'starts now'}")
+    print(f"  Paper {version}, {ram} RAM, {cpus} CPU, ops: {ops or '-'}, {'asleep until someone joins' if asleep else 'starts now'}")
     for p in chosen.values():
         print(f"  + {p.get('title', p['id']) if p['kind'] == 'challenge' else p['id']} {DIM}{p['version']}{END}")
     if not a.yes and not yes("Make it?", True):
@@ -310,7 +312,8 @@ def cmd_new(a):
     run([os.path.join(ROOT, "new-server.sh"), name], env=env)
     d = os.path.join(ROOT, name)
     set_env(os.path.join(d, ".env"), "MC_VERSION", version)
-    set_env(os.path.join(d, ".env"), "MEMORY", memory)
+    set_env(os.path.join(d, ".env"), "RAM", ram.upper())
+    set_env(os.path.join(d, ".env"), "CPUS", cpus)
     if ops:
         set_env(os.path.join(d, ".env"), "OPS", ops.replace(" ", ""))
     for p in chosen.values():
@@ -330,7 +333,8 @@ def main():
     n.add_argument("--version", help="Paper version, e.g. 26.4.1")
     n.add_argument("--plugin", action="append", help="challenge:<slug> or modrinth:<slug>, repeatable")
     n.add_argument("--ops", help="Minecraft names, comma separated")
-    n.add_argument("--memory", help="RAM, e.g. 4G")
+    n.add_argument("--ram", help="RAM limit for the container, e.g. 4G (Java gets 75%%)")
+    n.add_argument("--cpus", help="CPU cores, e.g. 2 or 1.5")
     n.add_argument("--asleep", action="store_true", help="don't start it, it wakes on the first join")
     n.add_argument("--yes", action="store_true", help="no questions, use flags and defaults")
     sub.add_parser("list", help="all servers")

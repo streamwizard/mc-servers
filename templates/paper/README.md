@@ -17,7 +17,7 @@ Don't copy this folder by hand: run `../../new-server.sh <name>`. It copies the 
 
 ## What goes where
 
-- `.env` per server settings: address (`HOST`), ops, memory, MOTD, whitelist
+- `.env` per server settings: address (`HOST`), ops, RAM and CPU limits, MOTD, whitelist
 - `compose.yaml` the Paper version (`MC_VERSION`, default 26.4.1) and everything else
 - `plugins/` plugin jars, loaded on start
 - `config/` seeds Paper's config on first start (PROXY protocol on for mc-router)

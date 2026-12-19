@@ -13,7 +13,7 @@ On the box this folder is `/opt/mc-servers`.
 ## New server
 
 ```bash
-./mc new          # asks for a name, Paper version, plugins, ops and RAM
+./mc new          # asks for a name, Paper version, plugins, ops, RAM and CPU
 ./mc list         # all servers, their address and if they're on or asleep
 ```
 
